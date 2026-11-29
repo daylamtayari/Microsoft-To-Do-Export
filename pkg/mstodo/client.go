@@ -125,7 +125,14 @@ func (c *Client) doWithRetry(req *http.Request) (*http.Response, error) {
 // isRetryableStatus reports whether a response status code represents a
 // transient failure worth retrying: throttling (429) or a server error.
 func isRetryableStatus(statusCode int) bool {
-	return statusCode == http.StatusTooManyRequests || statusCode >= 500
+	switch statusCode {
+	case http.StatusTooManyRequests:
+		return true
+	case http.StatusNotImplemented, http.StatusHTTPVersionNotSupported:
+		return false
+	default:
+		return statusCode >= 500
+	}
 }
 
 // retryDelay determines how long to wait before the next retry attempt,
@@ -133,8 +140,8 @@ func isRetryableStatus(statusCode int) bool {
 // falling back to exponential backoff (1s, 2s, 4s, 8s, ...).
 func retryDelay(retryAfterHeader string, attempt int) time.Duration {
 	if retryAfterHeader != "" {
-		if seconds, err := strconv.ParseFloat(retryAfterHeader, 64); err == nil {
-			return time.Duration(seconds * float64(time.Second))
+		if seconds, err := strconv.Atoi(retryAfterHeader); err == nil {
+			return time.Duration(seconds) * time.Second
 		}
 	}
 	return time.Duration(1<<attempt) * time.Second
