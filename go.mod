@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/google/uuid v1.6.0
-	github.com/jedib0t/go-pretty/v6 v6.9.3
+	github.com/jedib0t/go-pretty/v6 v6.9.5
 	github.com/json-iterator/go v1.1.12
 	github.com/rs/zerolog v1.35.1
 	github.com/spf13/cobra v1.10.2
